@@ -1,47 +1,47 @@
 groups:
-    - name: infrastructure_alerts
-      rules:
+  - name: infrastructure_alerts
+    rules:
 
-        - alert: InstanceDown
-          expr: up == 0
-          for: 1m
-          labels:
-            severity: critical
-          annotations:
-            summary: "Monitoring target is down"
-            description: "{{ $labels.job }} is unavailable"
+      - alert: InstanceDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Monitoring target is down"
+          description: "{{ $labels.job }} is unavailable"
 
-        - alert: HighCPUUsage
-          expr: 100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m]))) > 80
-          for: 5m
-          labels:
-            severity: warning
-          annotations:
-            summary: "High CPU Usage"
-            description: "CPU usage is above 80%"
+      - alert: HighCPUUsage
+        expr: 100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m]))) > 80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU Usage"
+          description: "CPU usage is above 80%"
 
-        - alert: HighMemoryUsage
-          expr: 100 * (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) > 85
-          for: 5m
-          labels:
-            severity: warning
-          annotations:
-            summary: "High memory usage"
-            description: "RAM usage is above 85%"
-        - alert: DiskSpaceLow
-          expr: 100 * (node_filesystem_avail_bytes{mountpoint="/",fstype!="rootfs"} / node_filesystem_size_bytes{mountpoint="/",fstype!=rootfs"}) < 15
-          for: 5m
-          labels:
-            severity: critical
-          annotations:
-            summary: "Low disk space"
-            description: "Less than 15% disk space available"
+      - alert: HighMemoryUsage
+        expr: 100 * (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) > 85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High memory usage"
+          description: "RAM usage is above 85%"
+      - alert: DiskSpaceLow
+        expr: 100 * (node_filesystem_avail_bytes{mountpoint="/",fstype!="rootfs"} / node_filesystem_size_bytes{mountpoint="/",fstype!="rootfs"}) < 15
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Low disk space"
+          description: "Less than 15% disk space available"
 
-        - alert: ContainerDown
-          expr: absent(container_last_seen{name!=''})
-          for: 2m
-          labels:
-            severity: warning
-          annotations:
-            summary: "No container metrics"
-            description: "cAdvisor is not reporting container metrics"
+      - alert: ContainerDown
+        expr: absent(container_last_seen{name!=''})
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "No container metrics"
+          description: "cAdvisor is not reporting container metrics"
