@@ -2,7 +2,25 @@ global:
   resolve_timeout: 5m
 
 route:
-  receiver: default
+  receiver: telegram
+  group_by: ['alertname', 'severity']
+  group_wait: 10s
+  group_interval: 30s
+  repeat_interval: 4h
 
 receivers:
-  - name: default
+  - name: telegram
+    telegram_configs:
+      - bot_token_file: /etc/alertmanager/secrets/telegram_bot_token
+        chat_id: 944548510
+        send_resolved: true
+        parse_mode: HTML
+        message: |
+          {{ if eq .Status "firing" }}🚨 <b>ALERT FIRING</b>{{ else }}✅ <b>ALERT RESOLVED</b>{{ end }}
+
+          {{ range .Alerts }}
+          <b>{{ .Labels.alertname }}</b>
+          Severity: {{ .Labels.severity }}
+          Instance: {{ .Labels.instance }}
+          {{ .Annotations.description }}
+          {{ end }}
